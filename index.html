@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f4ee">
+  <meta name="description" content="멍스테이 - 강아지도 행복하고, 보호자도 편안한 우리들의 카페.">
+  <title>멍스테이 | 함께 쉬어 가는 반려동물 카페</title>
+  <style>
+    :root {
+      --cream: #D9BD9D;
+      --cream-light: #f8f4ee;
+      --cream-pale: #fbf8f3;
+      --brown: #896447;
+      --brown-dark: #5e402d;
+      --ink: #29251f;
+      --muted: #786f66;
+      --line: #e8ded2;
+      --white: #fff;
+      --blue: #2467df;
+      --gold: #d9a743;
+      --shadow: 0 16px 45px rgba(76, 54, 35, .09);
+      --radius: 24px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--ink); background: #fffdf9;
+      font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      line-height: 1.65; letter-spacing: -.025em;
+      transition: background .25s ease, color .25s ease;
+    }
+    body.dark {
+      --cream-light: #29231e; --cream-pale: #312820; --ink: #f7efe5;
+      --muted: #c6b8a8; --line: #514437; --white: #382f26;
+      --brown-dark: #e2c19f; --shadow: 0 16px 45px rgba(0,0,0,.22);
+      background: #211c18;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    .wrap { width: min(1160px, calc(100% - 44px)); margin: 0 auto; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; color: var(--brown);
+      font-size: .82rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 24px; height: 2px; background: var(--cream); border-radius: 4px; }
+    .section { padding: 94px 0; }
+    .section-head { max-width: 660px; margin-bottom: 34px; }
+    .section-head h2 { margin: 10px 0 10px; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.2; letter-spacing: -.055em; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 1.02rem; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      min-height: 48px; padding: 0 21px; border: 1px solid transparent; border-radius: 999px;
+      font-weight: 800; transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 9px 20px rgba(90, 62, 38, .13); }
+    .btn-primary { color: #fff; background: var(--brown); }
+    .btn-primary:hover { background: var(--brown-dark); }
+    .btn-soft { color: var(--brown-dark); background: #f1e5d7; border-color: #ead9c6; }
+    .btn-outline { color: var(--brown-dark); background: transparent; border-color: var(--line); }
+    body.dark .btn-soft { color: #f8ead9; background: #564334; border-color: #6c5744; }
+    body.dark .btn-outline { color: var(--ink); }
+    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(255,253,249,.88); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(137,100,71,.12); }
+    body.dark .topbar { background: rgba(33,28,24,.9); border-color: var(--line); }
+    .nav { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; min-width: max-content; }
+    .brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 15px; color: #fff; background: var(--brown); font-size: 1.2rem; box-shadow: 0 5px 14px rgba(137,100,71,.22); }
+    .brand-name { display: block; font-size: 1.3rem; font-weight: 950; letter-spacing: -.06em; line-height: 1.1; }
+    .brand-sub { display: block; margin-top: 3px; color: var(--muted); font-size: .64rem; font-weight: 800; letter-spacing: .16em; }
+    .nav-links { display: flex; align-items: center; gap: clamp(15px, 2.3vw, 30px); color: var(--muted); font-size: .92rem; font-weight: 750; }
+    .nav-links a:hover { color: var(--brown); }
+    .nav-actions { display: flex; align-items: center; gap: 9px; }
+    .icon-btn { position: relative; display: inline-grid; place-items: center; width: 43px; height: 43px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); color: var(--brown); font-size: 1.1rem; }
+    .cart-count { position: absolute; top: -6px; right: -6px; min-width: 19px; height: 19px; padding: 0 5px; display: grid; place-items: center; border-radius: 99px; color: #fff; background: #d56b4e; font-size: .68rem; font-weight: 900; }
+    .menu-toggle { display: none; }
+
+    /* 1. 머리글 → 2. 큰 그림 → 3. 소개 문구 → 4. 버튼 */
+    .hero { padding: 26px 0 70px; }
+    .hero-image { position: relative; overflow: hidden; min-height: 430px; border-radius: 32px; background: #d8c1a5; box-shadow: var(--shadow); }
+    .hero-image::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(39,28,19,.58), rgba(39,28,19,.25) 47%, rgba(39,28,19,.03)); z-index: 1; }
+    .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 54%; }
+    .hero-copy { position: relative; z-index: 2; width: min(590px, 90%); padding: clamp(38px, 6vw, 76px); color: #fff; }
+    .hero-kicker { display: inline-flex; padding: 7px 13px; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; background: rgba(255,255,255,.15); font-size: .82rem; font-weight: 800; backdrop-filter: blur(7px); }
+    .hero h1 { margin: 18px 0 13px; font-size: clamp(2.7rem, 6vw, 5.1rem); line-height: 1.06; letter-spacing: -.075em; font-weight: 950; }
+    .hero h1 span { color: #f1d4b2; }
+    .hero-tagline { margin: 0; font-size: clamp(1.05rem, 2vw, 1.27rem); font-weight: 700; color: rgba(255,255,255,.93); }
+    .hero-intro { max-width: 490px; margin: 14px 0 24px; color: rgba(255,255,255,.86); font-size: .96rem; }
+    .hero-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+    .hero .btn-primary { color: var(--brown-dark); background: #fff; }
+    .hero .btn-outline { color: #fff; border-color: rgba(255,255,255,.7); background: rgba(255,255,255,.08); }
+    .hero-bottom { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 25px 4px 0; }
+    .hero-bottom p { margin: 0; color: var(--muted); font-size: .94rem; }
+    .hero-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--brown); background: var(--cream-pale); font-size: .79rem; font-weight: 800; }
+
+    .intro-band { padding: 34px 0; background: var(--cream-pale); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .intro-inner { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 30px; }
+    .intro-inner h2 { margin: 0 0 7px; font-size: clamp(1.5rem, 3vw, 2.25rem); letter-spacing: -.055em; }
+    .intro-inner p { max-width: 720px; margin: 0; color: var(--muted); }
+    .paw-stamp { display: grid; place-items: center; width: 82px; height: 82px; border-radius: 27px; background: #eee1d2; color: var(--brown); font-size: 2.2rem; transform: rotate(7deg); }
+    body.dark .paw-stamp { background: #4b3c2f; }
+
+    .values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .value-card { padding: 27px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); box-shadow: 0 8px 25px rgba(76,54,35,.035); }
+    .value-icon { display: grid; place-items: center; width: 51px; height: 51px; margin-bottom: 20px; border-radius: 17px; color: var(--brown); background: #f2e7da; font-size: 1.35rem; }
+    body.dark .value-icon { background: #554233; }
+    .value-card h3 { margin: 0 0 7px; font-size: 1.15rem; }
+    .value-card p { margin: 0; color: var(--muted); font-size: .93rem; }
+
+    .shop-section { background: var(--cream-pale); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .shop-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin: 0 0 23px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-btn { padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--white); font-size: .86rem; font-weight: 800; }
+    .filter-btn.active { color: #fff; background: var(--brown); border-color: var(--brown); }
+    .shop-note { color: var(--muted); font-size: .8rem; }
+    .product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 17px; }
+    .product-card { overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: var(--white); transition: transform .2s, box-shadow .2s; }
+    .product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .product-art { position: relative; display: grid; place-items: center; min-height: 185px; overflow: hidden; background: #f2e9dd; }
+    .product-art::after { content: ""; position: absolute; width: 170px; height: 170px; border: 1px solid rgba(137,100,71,.12); border-radius: 50%; }
+    .product-emoji { position: relative; z-index: 1; font-size: 5rem; filter: drop-shadow(0 9px 7px rgba(70,45,25,.13)); }
+    .product-tag { position: absolute; top: 13px; left: 13px; z-index: 2; padding: 5px 9px; border-radius: 99px; color: var(--brown-dark); background: rgba(255,255,255,.87); font-size: .7rem; font-weight: 900; }
+    .product-info { padding: 18px; }
+    .product-category { color: var(--brown); font-size: .73rem; font-weight: 900; }
+    .product-info h3 { margin: 5px 0 5px; font-size: 1.04rem; }
+    .product-info p { min-height: 42px; margin: 0 0 14px; color: var(--muted); font-size: .82rem; }
+    .product-buy { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .price { font-size: 1.02rem; font-weight: 950; }
+    .add-btn { width: 38px; height: 38px; border: 0; border-radius: 13px; color: #fff; background: var(--brown); font-size: 1.25rem; font-weight: 700; }
+
+    .play-section { background: #fffdf9; }
+    body.dark .play-section { background: #211c18; }
+    .feature-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .feature-card { display: flex; flex-direction: column; min-height: 242px; padding: 20px 18px; border: 1px solid var(--line); border-radius: 21px; background: var(--white); box-shadow: 0 8px 22px rgba(76,54,35,.035); }
+    .feature-top { display: flex; align-items: center; justify-content: space-between; }
+    .feature-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; color: #2866d9; background: #eef3ff; font-size: 1.3rem; }
+    .feature-stars { color: #e7ad35; letter-spacing: 2px; }
+    .feature-card h3 { margin: 16px 0 5px; font-size: 1rem; letter-spacing: -.04em; }
+    .feature-card p { min-height: 49px; margin: 0 0 13px; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+    .feature-result { display: none; margin-top: auto; padding: 10px 11px; border-radius: 12px; color: var(--brown-dark); background: var(--cream-pale); font-size: .83rem; font-weight: 800; }
+    .feature-result.show { display: block; }
+    body.dark .feature-result { color: #f2d7b8; }
+    .feature-action { width: 100%; min-height: 38px; margin-top: auto; border: 1px solid #dce6fb; border-radius: 12px; color: #2467df; background: #f7f9ff; font-size: .82rem; font-weight: 900; }
+    .feature-action:hover { background: #eaf1ff; }
+    .quiz-status { color: var(--blue); font-size: .75rem; font-weight: 900; }
+
+    .mascot-panel { display: grid; grid-template-columns: .82fr 1.18fr; overflow: hidden; border-radius: 28px; background: #f1e5d7; }
+    .mascot-art { display: grid; place-items: center; min-height: 295px; background: #e7d2bb; }
+    .mascot-art span { font-size: clamp(7rem, 14vw, 11rem); filter: drop-shadow(0 10px 10px rgba(75,48,29,.14)); }
+    .mascot-copy { align-self: center; padding: clamp(28px, 5vw, 58px); color: #493322; }
+    .mascot-copy h2 { margin: 9px 0 12px; font-size: clamp(1.8rem, 3.6vw, 2.7rem); line-height: 1.2; letter-spacing: -.06em; }
+    .mascot-copy p { max-width: 520px; margin: 0 0 20px; color: #6d5541; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+    .swatch { display: flex; align-items: center; gap: 9px; padding: 8px 12px 8px 8px; border: 1px solid rgba(94,64,45,.13); border-radius: 999px; background: rgba(255,255,255,.58); font-size: .78rem; font-weight: 800; }
+    .swatch i { width: 22px; height: 22px; display: block; border-radius: 50%; border: 1px solid rgba(0,0,0,.08); }
+
+    .visit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .visit-card { padding: 27px; border: 1px solid var(--line); border-radius: 22px; background: var(--white); }
+    .visit-card h3 { margin: 0 0 14px; font-size: 1.12rem; }
+    .visit-card p { margin: 0; color: var(--muted); font-size: .92rem; }
+    .visit-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .visit-list li { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); font-size: .9rem; }
+    .check { flex: 0 0 22px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; background: var(--brown); font-size: .72rem; font-weight: 900; }
+    .faq { border-top: 1px solid var(--line); }
+    .faq-item { border-bottom: 1px solid var(--line); }
+    .faq-q { display: flex; justify-content: space-between; width: 100%; padding: 18px 0; border: 0; color: var(--ink); background: transparent; text-align: left; font-weight: 850; }
+    .faq-a { display: none; padding: 0 0 18px; color: var(--muted); font-size: .9rem; }
+    .faq-item.open .faq-a { display: block; }
+
+    .bonus-bar { padding: 19px 0; border-top: 1px solid var(--line); background: var(--white); }
+    .bonus-inner { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .bonus-label { padding: 7px 13px; border-radius: 999px; color: #fff; background: #ef8f19; font-size: .78rem; font-weight: 950; }
+    .bonus-button { display: inline-flex; align-items: center; gap: 10px; padding: 7px 12px; border: 0; border-radius: 14px; color: var(--ink); background: transparent; font-weight: 800; }
+    .bonus-button:hover { background: var(--cream-pale); }
+    .bonus-icon { display: grid; place-items: center; width: 43px; height: 43px; border-radius: 14px; color: #2866d9; background: #eef3ff; font-size: 1.15rem; }
+    footer { padding: 38px 0 28px; color: var(--muted); background: var(--cream-pale); border-top: 1px solid var(--line); }
+    .footer-inner { display: flex; justify-content: space-between; align-items: flex-start; gap: 25px; }
+    .footer-brand { color: var(--brown); font-size: 1.25rem; font-weight: 950; }
+    .footer-small { margin-top: 7px; font-size: .8rem; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; font-size: .85rem; font-weight: 800; }
+    .copyright { margin-top: 25px; padding-top: 17px; border-top: 1px solid var(--line); font-size: .76rem; }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(31,24,18,.48); backdrop-filter: blur(5px); }
+    .modal-backdrop.open { display: flex; }
+    .modal { position: relative; width: min(520px, 100%); max-height: min(85vh, 760px); overflow: auto; padding: 27px; border: 1px solid var(--line); border-radius: 25px; color: var(--ink); background: var(--white); box-shadow: 0 25px 80px rgba(0,0,0,.25); }
+    .modal h2 { margin: 0 40px 8px 0; font-size: 1.55rem; letter-spacing: -.05em; }
+    .modal-desc { margin: 0 0 19px; color: var(--muted); font-size: .9rem; }
+    .modal-close { position: absolute; top: 17px; right: 17px; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); background: transparent; font-size: 1.2rem; }
+    .cart-lines { display: grid; gap: 10px; margin: 18px 0; }
+    .cart-line { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 11px; padding: 12px; border-radius: 14px; background: var(--cream-pale); }
+    .cart-line strong { display: block; font-size: .9rem; }
+    .cart-line small { color: var(--muted); }
+    .qty { display: flex; align-items: center; gap: 7px; }
+    .qty button { width: 27px; height: 27px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--white); }
+    .remove-line { border: 0; color: #bb5745; background: transparent; font-weight: 800; }
+    .cart-total { display: flex; justify-content: space-between; padding-top: 15px; border-top: 1px solid var(--line); font-size: 1.05rem; font-weight: 950; }
+    .modal-actions { display: flex; gap: 9px; margin-top: 18px; }
+    .modal-actions .btn { flex: 1; }
+    .quiz-options { display: grid; gap: 9px; margin: 15px 0; }
+    .quiz-option { padding: 12px 14px; border: 1px solid var(--line); border-radius: 13px; color: var(--ink); background: var(--cream-pale); text-align: left; font-weight: 750; }
+    .quiz-option:hover { border-color: var(--brown); }
+    .quiz-feedback { min-height: 26px; color: var(--brown); font-size: .86rem; font-weight: 850; }
+    .empty-state { padding: 22px; border-radius: 14px; color: var(--muted); background: var(--cream-pale); text-align: center; }
+    .toast { position: fixed; left: 50%; bottom: 25px; z-index: 80; padding: 12px 18px; border-radius: 999px; color: #fff; background: #493322; box-shadow: var(--shadow); font-size: .88rem; font-weight: 800; opacity: 0; pointer-events: none; transform: translate(-50%, 12px); transition: .25s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 980px) {
+      .nav-links { display: none; position: absolute; top: 78px; left: 0; right: 0; padding: 16px 24px 20px; border-bottom: 1px solid var(--line); background: var(--white); flex-direction: column; align-items: flex-start; }
+      .nav-links.open { display: flex; }
+      .menu-toggle { display: inline-grid; }
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      .feature-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 650px) {
+      .wrap { width: min(100% - 30px, 1160px); }
+      .nav { min-height: 68px; }
+      .brand-mark { width: 38px; height: 38px; }
+      .nav-actions .btn { display: none; }
+      .nav-links { top: 68px; }
+      .hero { padding: 15px 0 48px; }
+      .hero-image { min-height: 530px; border-radius: 23px; }
+      .hero-photo { object-position: 58% center; }
+      .hero-image::before { background: linear-gradient(0deg, rgba(39,28,19,.74), rgba(39,28,19,.12) 85%); }
+      .hero-copy { position: absolute; bottom: 0; padding: 25px 22px 28px; width: 100%; }
+      .hero h1 { font-size: 3rem; }
+      .hero-intro { font-size: .88rem; }
+      .hero-bottom { align-items: flex-start; flex-direction: column; }
+      .intro-inner { grid-template-columns: 1fr; }
+      .paw-stamp { display: none; }
+      .section { padding: 65px 0; }
+      .values-grid, .visit-grid { grid-template-columns: 1fr; }
+      .shop-toolbar { align-items: flex-start; flex-direction: column; }
+      .product-grid { gap: 11px; }
+      .product-art { min-height: 145px; }
+      .product-emoji { font-size: 4rem; }
+      .product-info { padding: 13px; }
+      .product-info p { min-height: 56px; font-size: .77rem; }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .feature-card { min-height: 230px; padding: 15px; }
+      .mascot-panel { grid-template-columns: 1fr; }
+      .mascot-art { min-height: 185px; }
+      .mascot-art span { font-size: 7rem; }
+      .mascot-copy { padding: 27px 23px; }
+      .footer-inner { flex-direction: column; }
+      .modal { padding: 22px 17px; }
+      .cart-line { grid-template-columns: 1fr auto; }
+      .cart-line .remove-line { grid-column: 2; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#home" aria-label="멍스테이 홈">
+        <span class="brand-mark" aria-hidden="true">🐾</span>
+        <span><span class="brand-name">멍스테이</span><span class="brand-sub">MUNG STAY · PAWS & COFFEE</span></span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="주요 메뉴">
+        <a href="#about">브랜드 소개</a><a href="#space">공간 안내</a><a href="products.html">펫 스토어</a><a href="#play">즐길 거리</a><a href="#visit">이용 안내</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-primary" id="navShop" href="products.html">상품 페이지 <span aria-hidden="true">→</span></a>
+        <button class="icon-btn menu-toggle" id="menuToggle" aria-label="메뉴 열기" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="home">
+    <!-- 네가 준 양식의 4단 구성: 머리글 / 큰 그림 / 소개 문구 / 버튼 -->
+    <section class="hero wrap" aria-labelledby="heroTitle">
+      <div class="hero-image">
+        <img class="hero-photo" src="hero.jpg" alt="따뜻한 우드톤 카페에서 보호자와 강아지들이 편안하게 쉬는 모습">
+        <div class="hero-copy">
+          <span class="hero-kicker">🐾 반려가족을 위한 작은 쉼표</span>
+          <h1 id="heroTitle">함께 쉬어 가는<br><span>멍스테이</span></h1>
+          <p class="hero-tagline">강아지도 행복하고, 보호자도 편안한 우리들의 카페.</p>
+          <p class="hero-intro">좋아하는 커피 한 잔과 꼬리를 흔드는 반가운 인사. 사람과 반려견이 나란히 편안해지는 시간을 만나보세요.</p>
+          <div class="hero-buttons">
+            <a class="btn btn-primary" href="#about">멍스테이 알아보기 <span>→</span></a>
+            <a class="btn btn-outline" href="products.html">펫 상품 구경하기</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-bottom">
+        <p>머무는 동안만큼은 모두가 편안하도록, 멍스테이가 준비했어요.</p>
+        <div class="hero-pills"><span class="pill">따뜻한 우드톤</span><span class="pill">반려견 쉼터</span><span class="pill">보호자 휴식</span></div>
+      </div>
+    </section>
+
+    <section class="intro-band" id="about">
+      <div class="wrap intro-inner">
+        <div><span class="eyebrow">OUR BRAND STORY</span><h2>반려견과 보호자, 둘 다 편안한 하루</h2><p>멍스테이는 반려견만을 위한 공간도, 사람만을 위한 카페도 아니에요. 함께 온 두 존재가 각자의 방식으로 쉬고 즐길 수 있는 따뜻한 쉼터를 지향합니다.</p></div>
+        <div class="paw-stamp" aria-hidden="true">🐾</div>
+      </div>
+    </section>
+
+    <section class="section" id="space">
+      <div class="wrap">
+        <div class="section-head"><span class="eyebrow">A LITTLE MORE COMFORT</span><h2>멍스테이가 생각하는<br>편안함의 세 가지 기준</h2><p>함께 머무는 시간이 즐거울 수 있도록 작은 부분까지 생각했어요.</p></div>
+        <div class="values-grid">
+          <article class="value-card"><div class="value-icon">☕</div><h3>보호자에게는 여유</h3><p>차분한 분위기와 편안한 좌석에서 커피와 함께 나만의 휴식 시간을 즐겨요.</p></article>
+          <article class="value-card"><div class="value-icon">🐕</div><h3>강아지에게는 즐거움</h3><p>반려견이 보호자 곁에서 쉬고, 냄새 맡고, 장난감과 함께 즐길 수 있는 공간을 지향해요.</p></article>
+          <article class="value-card"><div class="value-icon">🤎</div><h3>모두에게는 안전함</h3><p>서로의 거리를 존중하고 기본 에티켓을 지키며 모두가 편안한 환경을 만들어가요.</p></article>
+        </div>
+      </div>
+    </section>
+<section class="section play-section" id="play">
+      <div class="wrap">
+        <div class="section-head"><span class="eyebrow">LITTLE FUN, BIG SMILES</span><h2>멍스테이에서 즐기는<br>작은 재미 다섯 가지</h2><p>버튼을 눌러 오늘의 추천을 뽑고, 퀴즈와 좋아요 기능도 이용해 보세요.</p></div>
+        <div class="feature-grid">
+          <article class="feature-card"><div class="feature-top"><span class="feature-icon">🎲</span><span class="feature-stars">☆</span></div><h3>오늘의 메뉴 뽑기</h3><p>버튼을 누르면 추천 메뉴 3개 중 하나가 랜덤으로 나와요.</p><button class="feature-action" id="menuDraw">오늘의 메뉴 뽑기</button><div class="feature-result" id="menuResult" aria-live="polite"></div></article>
+          <article class="feature-card"><div class="feature-top"><span class="feature-icon">☆</span><span class="feature-stars">☆</span></div><h3>랜덤 멍운세</h3><p>오늘 우리 강아지와 함께할 행운의 한 줄을 확인해요.</p><button class="feature-action" id="fortuneDraw">오늘의 운세 보기</button><div class="feature-result" id="fortuneResult" aria-live="polite"></div></article>
+          <article class="feature-card"><div class="feature-top"><span class="feature-icon">▣</span><span class="feature-stars">☆☆</span></div><h3>3문제 미니 퀴즈</h3><p>멍스테이와 반려견 상식을 가볍게 풀어보세요.</p><button class="feature-action" id="quizOpen">퀴즈 시작하기</button><div class="feature-result" id="quizResult" aria-live="polite"></div></article>
+          <article class="feature-card"><div class="feature-top"><span class="feature-icon">♡</span><span class="feature-stars">☆☆</span></div><h3>좋아요 카운터</h3><p>멍스테이가 마음에 들면 하트를 눌러 응원해 주세요.</p><button class="feature-action" id="likeButton">♡ 좋아요 <span id="likeCount">0</span></button><div class="feature-result" id="likeResult" aria-live="polite">따뜻한 응원 고마워요!</div></article>
+          <article class="feature-card"><div class="feature-top"><span class="feature-icon">🛒</span><span class="feature-stars">☆☆☆</span></div><h3>펫 스토어 바로가기</h3><p>간식, 장난감, 산책용품과 생활·케어용품을 별도의 상품 페이지에서 둘러보세요.</p><a class="feature-action" href="products.html">상품 페이지 열기 →</a><div class="feature-result show" aria-live="polite">상품 검색과 장바구니는 펫 스토어에서 이용할 수 있어요.</div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="mascot">
+      <div class="wrap">
+        <div class="mascot-panel">
+          <div class="mascot-art" aria-label="마스코트 강아지 캐릭터"><span>🐶</span></div>
+          <div class="mascot-copy"><span class="eyebrow">OUR FRIENDLY MASCOT</span><h2>꼬리를 흔들며<br>반겨주는 멍스테이 친구</h2><p>따뜻한 갈색 앞치마를 두르고 꼬리를 흔들며 손님을 반겨주는 포근하고 친근한 강아지 캐릭터예요. 멍스테이의 편안하고 다정한 분위기를 전해요.</p><div class="swatches"><span class="swatch"><i style="background:#D9BD9D"></i>크림 베이지 · #D9BD9D</span><span class="swatch"><i style="background:#896447"></i>우드 브라운 · #896447</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="visit">
+      <div class="wrap">
+        <div class="section-head"><span class="eyebrow">COME AS YOU ARE</span><h2>모두가 편안한 시간을 위해</h2><p>멍스테이는 강아지와 보호자가 서로 배려하며 안전하게 머무는 문화를 소중하게 생각해요.</p></div>
+        <div class="visit-grid">
+          <article class="visit-card"><h3>함께 지켜요, 작은 약속</h3><ul class="visit-list"><li><span class="check">✓</span><span>반려견의 컨디션을 살피고 무리하지 않도록 해주세요.</span></li><li><span class="check">✓</span><span>다른 강아지와 보호자에게 먼저 다가가기 전 양해를 구해주세요.</span></li><li><span class="check">✓</span><span>간식은 반려견의 알레르기와 급여 가능 여부를 확인해 주세요.</span></li><li><span class="check">✓</span><span>공용 공간을 깨끗하게 사용하고 안전 수칙을 지켜주세요.</span></li></ul></article>
+          <article class="visit-card"><h3>자주 묻는 질문</h3><div class="faq">
+            <div class="faq-item"><button class="faq-q" aria-expanded="false">강아지와 함께 이용할 수 있나요? <span>＋</span></button><div class="faq-a">멍스테이는 반려견과 보호자가 함께 편안하게 머무는 공간을 지향하는 브랜드 콘셉트예요. 실제 매장 운영 시 출입 및 이용 기준을 별도로 안내할 예정입니다.</div></div>
+            <div class="faq-item"><button class="faq-q" aria-expanded="false">펫 상품은 실제로 주문할 수 있나요? <span>＋</span></button><div class="faq-a">별도 펫 스토어 페이지에서 상품을 둘러볼 수 있으며, 현재 상품과 가격은 웹사이트 기능을 체험하기 위한 예시입니다. 실제 결제나 배송은 진행되지 않아요.</div></div>
+            <div class="faq-item"><button class="faq-q" aria-expanded="false">매장 주소와 영업시간은 어디서 확인하나요? <span>＋</span></button><div class="faq-a">매장 위치와 운영 일정은 아직 정해지지 않아 이 페이지에는 임의로 표시하지 않았어요. 정보가 확정되면 이곳에 추가할 수 있습니다.</div></div>
+          </div></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="bonus-bar">
+    <div class="wrap bonus-inner"><span class="bonus-label">BONUS</span><button class="bonus-button" id="darkToggle"><span class="bonus-icon">☾</span>다크 모드 버튼</button><button class="bonus-button" id="musicToggle"><span class="bonus-icon">♫</span><span id="musicLabel">배경 음악 켜기</span></button><span class="shop-note" id="musicStatus">음악은 버튼을 눌렀을 때만 재생돼요.</span></div>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-inner"><div><div class="footer-brand">🐾 멍스테이 MUNG STAY</div><div class="footer-small">강아지도 행복하고, 보호자도 편안한 우리들의 카페.</div></div><div class="footer-links"><a href="#about">브랜드 소개</a><a href="products.html">펫 스토어</a><a href="#play">즐길 거리</a><a href="#visit">이용 안내</a></div></div>
+      <div class="copyright">© 2026 MUNG STAY. 브랜드 소개용 웹사이트 시안입니다. 상품 페이지는 별도 웹페이지로 연결되며, 상품·주문·매장 정보는 시안용 예시입니다.</div>
+    </div>
+  </footer>
+
+
+  <div class="modal-backdrop" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+    <div class="modal"><button class="modal-close" data-close="quizModal" aria-label="닫기">×</button><h2 id="quizTitle">🐾 3문제 미니 퀴즈</h2><p class="modal-desc" id="quizProgress">1 / 3 문제</p><div id="quizBody"></div><div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div><div class="modal-actions"><button class="btn btn-outline" data-close="quizModal">그만하기</button><button class="btn btn-primary" id="quizNext" disabled>다음 문제</button></div></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+    const $ = id => document.getElementById(id);
+    function toast(message) { const el = $('toast'); el.textContent = message; el.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2200); }
+    function openModal(id) { $(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
+    function closeModal(id) { $(id).classList.remove('open'); if (!document.querySelector('.modal-backdrop.open')) document.body.style.overflow = ''; }
+    document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.addEventListener('click', e => { if (e.target === backdrop) closeModal(backdrop.id); }));
+
+    // Mobile navigation
+    $('menuToggle').addEventListener('click', () => {
+      const open = $('navLinks').classList.toggle('open');
+      $('menuToggle').setAttribute('aria-expanded', String(open)); $('menuToggle').textContent = open ? '×' : '☰';
+    });
+    document.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', () => { $('navLinks').classList.remove('open'); $('menuToggle').setAttribute('aria-expanded','false'); $('menuToggle').textContent='☰'; }));
+
+    // Random menu and fortune
+    const menuItems = ['따뜻한 라떼 + 고구마 큐브', '아이스 아메리카노 + 닭가슴살 바이트', '카페라떼 + 노즈워크 장난감'];
+    $('menuDraw').addEventListener('click', () => { const choice = menuItems[Math.floor(Math.random()*menuItems.length)]; $('menuResult').textContent = '오늘의 추천: ' + choice; $('menuResult').classList.add('show'); });
+    const fortunes = ['오늘은 꼬리를 흔들 일이 생길 거예요! 🐾', '산책길에서 반가운 친구를 만날 운이에요.', '간식보다 보호자의 칭찬이 더 달콤한 하루!', '느긋하게 쉬어 가면 작은 행운이 찾아와요.', '새로운 장난감과 즐거운 추억을 만들어 보세요!'];
+    $('fortuneDraw').addEventListener('click', () => { $('fortuneResult').textContent = fortunes[Math.floor(Math.random()*fortunes.length)]; $('fortuneResult').classList.add('show'); });
+
+    // Like counter, persisted in this browser
+    let likes = 0; try { likes = Number(localStorage.getItem('mungStayLikes') || 0); } catch(e) {}
+    $('likeCount').textContent = likes;
+    $('likeButton').addEventListener('click', () => { likes++; $('likeCount').textContent = likes; try { localStorage.setItem('mungStayLikes', String(likes)); } catch(e) {} $('likeResult').textContent = `지금까지 ${likes.toLocaleString('ko-KR')}개의 하트가 모였어요! 고마워요 🤎`; $('likeResult').classList.add('show'); });
+
+    // Three-question mini quiz
+    const questions = [
+      {q:'멍스테이가 가장 중요하게 생각하는 것은?', opts:['강아지만 즐거운 공간','강아지와 보호자 모두의 편안함','빠르게 커피를 마시는 공간'], a:1, why:'정답! 사람과 반려견 모두가 편안한 공간을 지향해요.'},
+      {q:'처음 만나는 다른 강아지에게 다가갈 때 좋은 태도는?', opts:['보호자에게 먼저 양해를 구한다','바로 만지거나 안는다','큰 소리로 부른다'], a:0, why:'맞아요! 서로의 거리와 의사를 존중하는 것이 좋아요.'},
+      {q:'반려견 간식을 고를 때 먼저 확인하면 좋은 것은?', opts:['포장 색깔','가격표 크기','성분과 알레르기 여부'], a:2, why:'정답! 반려견에게 맞는 성분인지 확인하는 것이 중요해요.'}
+    ];
+    let quizIndex = 0, quizScore = 0, quizAnswered = false, quizDone = false;
+    function renderQuiz() {
+      const item = questions[quizIndex]; quizAnswered = false;
+      $('quizProgress').textContent = `${quizIndex+1} / 3 문제`;
+      $('quizBody').innerHTML = `<h3 style="margin:0 0 13px;font-size:1.06rem">${item.q}</h3><div class="quiz-options">${item.opts.map((o,i)=>`<button class="quiz-option" data-answer="${i}">${['①','②','③'][i]} ${o}</button>`).join('')}</div>`;
+      $('quizFeedback').textContent = ''; $('quizNext').disabled = true; $('quizNext').textContent = quizIndex === 2 ? '결과 보기' : '다음 문제';
+      $('quizBody').querySelectorAll('[data-answer]').forEach(btn => btn.addEventListener('click', () => {
+        if (quizAnswered) return; quizAnswered = true; const correct = Number(btn.dataset.answer) === item.a;
+        if (correct) quizScore++;
+        $('quizBody').querySelectorAll('[data-answer]').forEach((b,i) => { b.disabled = true; if (i === item.a) { b.style.borderColor = '#74a77b'; b.style.background = '#edf7ed'; } else if (i === Number(btn.dataset.answer)) { b.style.borderColor = '#d58a7d'; } });
+        $('quizFeedback').textContent = correct ? item.why : `아쉬워요! ${item.why}`; $('quizNext').disabled = false;
+      }));
+    }
+    $('quizOpen').addEventListener('click', () => { quizIndex = 0; quizScore = 0; quizDone = false; $('quizNext').onclick = null; renderQuiz(); openModal('quizModal'); });
+    $('quizNext').addEventListener('click', () => {
+      if (quizDone || !quizAnswered) return;
+      if (quizIndex < 2) { quizIndex++; renderQuiz(); }
+      else { quizDone = true; $('quizBody').innerHTML = `<div class="empty-state"><div style="font-size:2.4rem">${quizScore === 3 ? '🏆' : '🐾'}</div><strong>퀴즈 완료! ${quizScore} / 3점</strong><br>${quizScore === 3 ? '멍스테이 박사님이네요!' : '함께 알아가는 재미가 있었어요!'}</div>`; $('quizProgress').textContent = '결과'; $('quizFeedback').textContent = ''; $('quizNext').disabled = false; $('quizNext').textContent = '닫기'; $('quizNext').onclick = () => closeModal('quizModal'); $('quizResult').textContent = `퀴즈 결과: ${quizScore}/3점`; $('quizResult').classList.add('show'); }
+    });
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-q').forEach(btn => btn.addEventListener('click', () => { const item = btn.closest('.faq-item'); item.classList.toggle('open'); btn.setAttribute('aria-expanded', String(item.classList.contains('open'))); btn.querySelector('span').textContent = item.classList.contains('open') ? '−' : '＋'; }));
+
+    // Dark mode
+    let dark = false; try { dark = localStorage.getItem('mungStayDark') === 'true'; } catch(e) {}
+    if (dark) document.body.classList.add('dark');
+    $('darkToggle').addEventListener('click', () => { document.body.classList.toggle('dark'); dark = document.body.classList.contains('dark'); try { localStorage.setItem('mungStayDark', String(dark)); } catch(e) {} $('darkToggle').querySelector('.bonus-icon').textContent = dark ? '☀' : '☾'; });
+    $('darkToggle').querySelector('.bonus-icon').textContent = dark ? '☀' : '☾';
+
+    // Optional gentle ambient tones. Audio only starts after the visitor presses the button.
+    let audioContext = null, musicTimer = null, musicOn = false, noteIndex = 0, activeOscillators = [];
+    const melody = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23];
+    function playSoftNote() {
+      if (!audioContext || audioContext.state !== 'running') return;
+      const now = audioContext.currentTime, freq = melody[noteIndex % melody.length]; noteIndex++;
+      const osc = audioContext.createOscillator(), gain = audioContext.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now); gain.gain.exponentialRampToValueAtTime(0.035, now + .3); gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+      osc.connect(gain); gain.connect(audioContext.destination); osc.start(now); osc.stop(now + 2.25);
+      activeOscillators.push(osc); activeOscillators = activeOscillators.filter(o => o !== osc);
+    }
+    $('musicToggle').addEventListener('click', async () => {
+      if (!musicOn) {
+        try { const AudioCtx = window.AudioContext || window.webkitAudioContext; if (!AudioCtx) { toast('이 브라우저에서는 배경 음악을 지원하지 않아요.'); return; }
+          audioContext = audioContext || new AudioCtx(); await audioContext.resume(); musicOn = true; playSoftNote(); musicTimer = setInterval(playSoftNote, 2400); $('musicLabel').textContent = '배경 음악 끄기'; $('musicStatus').textContent = '잔잔한 멜로디가 재생 중이에요.';
+        } catch(e) { toast('오디오를 시작할 수 없어요. 브라우저 설정을 확인해 주세요.'); }
+      } else { musicOn = false; clearInterval(musicTimer); musicTimer = null; activeOscillators.forEach(o => { try { o.stop(); } catch(e) {} }); activeOscillators = []; if (audioContext) await audioContext.suspend(); $('musicLabel').textContent = '배경 음악 켜기'; $('musicStatus').textContent = '배경 음악이 꺼져 있어요.'; }
+    });
+    // This is the main cafe page; the cart is handled on products.html.
+  </script>
+</body>
+</html>
